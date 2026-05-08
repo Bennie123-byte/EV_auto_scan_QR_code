@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>充电桩二维码定时扫码</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 12px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .msg { padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; }
+    .ok { background: #e8f9ea; color: #1f7a2e; }
+    .error { background: #ffeaea; color: #a40000; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
+    th { background: #f7f7f7; }
+    input, button { width: 100%; margin-top: 8px; padding: 10px; }
+    code { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>电车充电桩二维码定时扫码</h1>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      <label>上传二维码照片：</label>
+      <input type="file" name="qr_image" accept="image/*" required />
+
+      <label>设置扫码时间：</label>
+      <input type="datetime-local" name="run_at" required />
+
+      <button type="submit">创建定时任务</button>
+    </form>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="msg {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <h2>任务列表</h2>
+    <table>
+      <tr><th>ID</th><th>执行时间</th><th>状态</th><th>二维码内容</th></tr>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.run_at }}</td>
+        <td>{{ t.status }}</td>
+        <td><code>{{ t.qr_text }}</code></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">暂无任务</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</body>
+</html>
