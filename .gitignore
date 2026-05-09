@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+data.db
+uploads/
+platform-tools/
+platform-tools-*.zip
+.venv/

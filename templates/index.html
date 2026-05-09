@@ -3,57 +3,336 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>充电桩二维码定时扫码</title>
+  <title>电车定时扫码充电</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 12px; }
-    .card { border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .msg { padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; }
-    .ok { background: #e8f9ea; color: #1f7a2e; }
-    .error { background: #ffeaea; color: #a40000; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
-    th { background: #f7f7f7; }
-    input, button { width: 100%; margin-top: 8px; padding: 10px; }
-    code { word-break: break-all; }
+    :root {
+      color: #17202a;
+      background: #f4f6f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 28px 16px 44px;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+    p {
+      line-height: 1.65;
+      margin: 6px 0;
+      color: #53606c;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+      gap: 16px;
+      align-items: start;
+      margin-top: 18px;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #dfe5ec;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(23, 32, 42, 0.05);
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .status.ok {
+      color: #176b35;
+      background: #e8f6ed;
+    }
+    .status.error {
+      color: #9a3412;
+      background: #fff0e8;
+    }
+    .msg {
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .msg.ok {
+      background: #e8f6ed;
+      color: #176b35;
+    }
+    .msg.error {
+      background: #fff0e8;
+      color: #9a3412;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    input[type="file"],
+    input[type="datetime-local"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 7px;
+      padding: 10px 11px;
+      border: 1px solid #cad3dc;
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+    .check {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #293744;
+    }
+    .check input {
+      width: 18px;
+      height: 18px;
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: #1677ff;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #eef3f8;
+      color: #17202a;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th,
+    td {
+      text-align: left;
+      border-bottom: 1px solid #e6ebf0;
+      padding: 9px 8px;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: #53606c;
+      font-weight: 650;
+    }
+    code {
+      display: block;
+      max-width: 360px;
+      word-break: break-all;
+      color: #34495e;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 12px;
+    }
+    .muted {
+      color: #6a7682;
+      font-size: 13px;
+    }
+    .logs {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid #e6ebf0;
+      border-radius: 6px;
+    }
+    .logline {
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 13px;
+    }
+    .logline:last-child {
+      border-bottom: 0;
+    }
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 18px 10px 36px;
+      }
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>电车充电桩二维码定时扫码</h1>
-  <div class="card">
-    <form method="post" enctype="multipart/form-data">
-      <label>上传二维码照片：</label>
-      <input type="file" name="qr_image" accept="image/*" required />
+  <main>
+    <h1>电车定时扫码充电</h1>
+    <p>上传充电桩二维码后，程序会在指定时间通过 ADB 控制安卓手机打开新电途，进入“扫码充电”，选择上传的二维码图片并裁剪确认。</p>
+    <p class="muted">自动点击会触发真实充电流程。请提前登录新电途和支付账号，保持手机解锁、USB 调试授权有效，并确认充电枪已插好。</p>
 
-      <label>设置扫码时间：</label>
-      <input type="datetime-local" name="run_at" required />
+    <div class="status {{ 'ok' if adb_ok else 'error' }}">{{ adb_message }}</div>
 
-      <button type="submit">创建定时任务</button>
-    </form>
-  </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="msg {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      {% for category, message in messages %}
-        <div class="msg {{ category }}">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-  {% endwith %}
+    <div class="grid">
+      <section class="panel">
+        <h2>创建定时任务</h2>
+        <form method="post" enctype="multipart/form-data">
+          <label>扫码 APP</label>
+          <select name="app_type" id="app_type">
+            <option value="xdt" selected>新电途</option>
+            <option value="alipay">支付宝</option>
+            <option value="wechat">微信</option>
+            <option value="other">其他</option>
+          </select>
 
-  <div class="card">
-    <h2>任务列表</h2>
-    <table>
-      <tr><th>ID</th><th>执行时间</th><th>状态</th><th>二维码内容</th></tr>
-      {% for t in tasks %}
-      <tr>
-        <td>{{ t.id }}</td>
-        <td>{{ t.run_at }}</td>
-        <td>{{ t.status }}</td>
-        <td><code>{{ t.qr_text }}</code></td>
-      </tr>
-      {% else %}
-      <tr><td colspan="4">暂无任务</td></tr>
-      {% endfor %}
-    </table>
-  </div>
+          <div id="other_app_wrap" style="display:none;">
+            <label>其他 APP 名称</label>
+            <input type="text" name="app_name" id="app_name" placeholder="例如：高德地图、特来电、星星充电" />
+          </div>
+
+          <label>充电桩二维码图片</label>
+          <input type="file" name="qr_image" accept="image/*" required />
+
+          <label>启动时间</label>
+          <input type="datetime-local" name="run_at" required />
+
+          <label class="check">
+            <input type="checkbox" name="auto_click" value="1" {% if settings.auto_click == '1' %}checked{% endif %} />
+            到点后自动点击“启动充电”，并在安心充弹窗中选择普通充电
+          </label>
+
+          <div class="actions">
+            <button type="submit">创建任务</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel">
+        <h2>手机控制设置</h2>
+        <form method="post" action="{{ url_for('settings') }}">
+          <label>ADB 路径</label>
+          <input type="text" name="adb_path" value="{{ settings.adb_path }}" placeholder="adb 或 C:\platform-tools\adb.exe" />
+
+          <label>设备 ID（多设备时填写）</label>
+          <input type="text" name="device_id" value="{{ settings.device_id }}" placeholder="留空表示默认设备" />
+
+          <label>等待按钮秒数</label>
+          <input type="number" name="click_timeout" value="{{ settings.click_timeout }}" min="5" max="180" />
+
+          <label class="check">
+            <input type="checkbox" name="wake_device" value="1" {% if settings.wake_device == '1' %}checked{% endif %} />
+            执行前唤醒手机并尝试解锁
+          </label>
+
+          <label class="check">
+            <input type="checkbox" name="auto_click_default" value="1" {% if settings.auto_click == '1' %}checked{% endif %} />
+            新任务默认自动点击启动按钮
+          </label>
+
+          <div class="actions">
+            <button type="submit" class="secondary">保存设置</button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>任务列表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>执行时间</th>
+            <th>APP</th>
+            <th>状态</th>
+            <th>自动点击</th>
+            <th>结果</th>
+            <th>二维码内容</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tasks %}
+            <tr>
+              <td>{{ t.id }}</td>
+              <td>{{ t.run_at }}</td>
+              <td>{{ t.app_name }}</td>
+              <td>{{ t.status }}</td>
+              <td>{{ '是' if t.auto_click else '否' }}</td>
+              <td>{{ t.message }}</td>
+              <td><code>{{ t.qr_text }}</code></td>
+              <td>
+                <form method="post" action="{{ url_for('run_now', task_id=t.id) }}">
+                  <button type="submit" class="secondary">立即执行</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8">暂无任务</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>运行日志</h2>
+      <div class="logs">
+        {% for item in logs %}
+          <div class="logline">
+            <strong>{{ item.created_at }}</strong>
+            <span class="muted">任务 {{ item.task_id or '-' }} · {{ item.level }}</span>
+            <div>{{ item.message }}</div>
+          </div>
+        {% else %}
+          <div class="logline muted">暂无日志</div>
+        {% endfor %}
+      </div>
+      <p class="muted">当前会查找并点击这些文案：{{ click_targets | join('、') }}</p>
+    </section>
+  </main>
+  <script>
+    const appType = document.getElementById("app_type");
+    const otherAppWrap = document.getElementById("other_app_wrap");
+    const otherAppName = document.getElementById("app_name");
+
+    function syncOtherAppInput() {
+      const show = appType.value === "other";
+      otherAppWrap.style.display = show ? "block" : "none";
+      otherAppName.required = show;
+      if (!show) {
+        otherAppName.value = "";
+      }
+    }
+
+    appType.addEventListener("change", syncOtherAppInput);
+    syncOtherAppInput();
+  </script>
 </body>
 </html>
